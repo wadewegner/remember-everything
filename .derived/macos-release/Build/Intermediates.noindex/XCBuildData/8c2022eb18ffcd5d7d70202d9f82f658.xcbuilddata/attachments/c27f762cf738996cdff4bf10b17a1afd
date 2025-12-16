@@ -1,0 +1,70 @@
+{
+  "" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master.dia",
+    "emit-module-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master-emit-module.dia",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/RememberEverything-master.swiftdeps"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/AppDelegate.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/AppDelegate.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/AppDelegate.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/AppDelegate.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Capture/DisplayEnumerator.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Capture/ScreenCaptureService.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Config/Config.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Config.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Config.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Config.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Extraction/LlmExtractionService.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LlmExtractionService.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LlmExtractionService.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LlmExtractionService.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Extraction/OCRService.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/OCRService.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/OCRService.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/OCRService.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Observability/FileLogger.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/FileLogger.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/FileLogger.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/FileLogger.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Observability/Logger.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Logger.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Logger.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/Logger.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Output/TextFormatter.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/TextFormatter.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/TextFormatter.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/TextFormatter.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Scheduling/CaptureScheduler.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/CaptureScheduler.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/CaptureScheduler.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/CaptureScheduler.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Storage/LocalStorage.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LocalStorage.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LocalStorage.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/LocalStorage.o"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/main.swift" : {
+    "index-unit-output-path" : "/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/main.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/main.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos-release/Build/Intermediates.noindex/RememberEverything.build/Release/RememberEverything.build/Objects-normal/arm64/main.o"
+  }
+}

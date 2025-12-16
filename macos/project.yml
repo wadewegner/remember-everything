@@ -1,0 +1,40 @@
+name: RememberEverything
+options:
+  bundleIdPrefix: com.wadewegner
+targets:
+  RememberEverything:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    info:
+      path: Info.plist
+      properties:
+        LSUIElement: true
+        NSPrincipalClass: NSApplication
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+          - build
+          - build/**
+          - .derived
+          - .derived/**
+          - RememberEverything.xcodeproj
+          - RememberEverything.xcodeproj/**
+      - path: Capture
+      - path: Config
+      - path: Extraction
+      - path: Observability
+      - path: Output
+      - path: Permissions
+      - path: Scheduling
+      - path: Storage
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wadewegner.remembereverything
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: 5.9
+
+
+
+

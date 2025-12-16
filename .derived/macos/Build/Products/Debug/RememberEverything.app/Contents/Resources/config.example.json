@@ -1,0 +1,17 @@
+{
+  "captureIntervalSeconds": 10,
+  "dataDirectory": "~/RememberEverything/data",
+  "ollama": {
+    "baseURL": "http://localhost:11434",
+    "model": "gemma3:4b"
+  },
+  "spaces": {
+    "endpoint": "https://nyc3.digitaloceanspaces.com",
+    "region": "nyc3",
+    "bucket": "your-bucket-name",
+    "accessKeyId": "DO000000000000000000",
+    "secretAccessKey": "your-secret"
+  }
+}
+
+
