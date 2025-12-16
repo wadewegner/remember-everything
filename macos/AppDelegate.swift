@@ -6,10 +6,9 @@ import OSLog
 class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
     private var scheduler: CaptureScheduler?
     private var storage: LocalStorage?
-    
-    // Serial queue to ensure only one LLM request runs at a time.
-    private let llmQueue = DispatchQueue(label: "com.wadewegner.remembereverything.llmQueue")
-    private var isLlmProcessing = false
+    private var uploadService: SpacesUploadService?
+    private var valkeyService: ValkeyService?
+    private var uploadQueue: UploadQueue?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Write startup probe FIRST to confirm we're called
@@ -19,9 +18,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         
         // Load config at startup
         _ = AppConfig.shared
-        Log.app.info("launched; interval=\(AppConfig.shared.current.captureIntervalSeconds, privacy: .public)")
-        NSLog("[App] launched; interval=%d", AppConfig.shared.current.captureIntervalSeconds)
-        FileLogger.log("[App] launched; interval=\(AppConfig.shared.current.captureIntervalSeconds)")
+        let config = AppConfig.shared.current
+        Log.app.info("launched; interval=\(config.captureIntervalSeconds, privacy: .public)")
+        NSLog("[App] launched; interval=%d", config.captureIntervalSeconds)
+        FileLogger.log("[App] launched; interval=\(config.captureIntervalSeconds)")
         
         // Initialize local storage
         do {
@@ -34,9 +34,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
             FileLogger.log("[App] → Captures will continue but images will not be saved")
         }
         
+        // Initialize upload services if configured
+        if config.isUploadEnabled {
+            uploadService = SpacesUploadService.fromConfig()
+            uploadQueue = UploadQueue()
+            FileLogger.log("[App] ✓ Upload to Spaces enabled")
+            
+            if config.isValkeyConfigured {
+                valkeyService = ValkeyService.fromConfig()
+                FileLogger.log("[App] ✓ Valkey queue enabled")
+            } else {
+                FileLogger.log("[App] ⚠️ Valkey not configured - uploads won't be queued for processing")
+            }
+            
+            // Process any pending uploads from previous session
+            processPendingUploads()
+        } else {
+            FileLogger.log("[App] ℹ️ Upload disabled - local storage only")
+        }
+        
         // Trigger a permission prompt if the app doesn't have access yet.
-        // This is fire-and-forget; we don't block on the result.
-        // The actual check happens synchronously in the capture service.
         CGRequestScreenCaptureAccess()
         
         // Log startup messages
@@ -45,7 +62,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         FileLogger.log("[App] → If prompted for permission, grant it in System Settings and then restart the app")
 
         // Start scheduler
-        let interval = AppConfig.shared.current.captureIntervalSeconds
+        let interval = config.captureIntervalSeconds
         let scheduler = CaptureScheduler(intervalSeconds: interval)
         scheduler.delegate = self
         scheduler.start()
@@ -83,125 +100,143 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         
         FileLogger.log("[Scheduler] ✓ Captured \(results.count) screenshot(s)")
         
-        // Persist images to disk
+        // Process each captured screenshot
+        for result in results {
+            processCapture(result)
+        }
+        
+        // Also retry any pending uploads
+        processPendingUploads()
+    }
+    
+    // MARK: - Capture Processing
+    
+    private func processCapture(_ result: ScreenCaptureService.CaptureResult) {
+        // 1. Save locally (PNG format from capture)
         guard let storage = self.storage else {
-            FileLogger.log("[Scheduler] ⚠️ Storage not initialized - images not saved")
+            FileLogger.log("[Scheduler] ⚠️ Storage not initialized - image not saved")
             return
         }
         
-        for result in results {
             do {
                 let writeResult = try storage.writeImage(result.imageData, filename: result.filename)
                 FileLogger.log("[Scheduler]   → Saved: \(writeResult.filename) (\(result.formattedSize))")
                 
-                // --- Start Parallel Extraction ---
-                self.processImage(captureResult: result)
+            // 2. If upload enabled, convert to JPEG and upload
+            if self.uploadService != nil, let queue = self.uploadQueue {
+                // Convert PNG to JPEG for upload (80% quality per PRD)
+                guard let jpegData = convertToJPEG(pngData: result.imageData, quality: 0.8) else {
+                    FileLogger.log("[Upload] ✗ Failed to convert to JPEG")
+                    return
+                }
+                
+                let spacesKey = SpacesUploadService.generateKey(
+                    for: result.timestamp,
+                    displayId: result.displayInfo.id
+                )
+                
+                // Enqueue for upload tracking
+                queue.enqueue(
+                    localPath: writeResult.url.path,
+                    spacesKey: spacesKey,
+                    capturedAt: result.timestamp,
+                    displayId: result.displayInfo.id
+                )
+                
+                // Upload asynchronously
+                Task {
+                    await uploadAndQueue(
+                        imageData: jpegData,
+                        spacesKey: spacesKey,
+                        timestamp: result.timestamp
+                    )
+                }
+            }
                 
             } catch {
                 Log.scheduler.error("Failed to save \(result.filename, privacy: .public): \(error.localizedDescription, privacy: .public)")
                 FileLogger.log("[Scheduler]   ✗ Failed to save \(result.filename): \(error.localizedDescription)")
-            }
         }
     }
     
-    // MARK: - Helper Methods
-    
-    /// Kicks off the parallel OCR and LLM extraction process for a captured image.
-    private func processImage(captureResult: ScreenCaptureService.CaptureResult) {
-        let group = DispatchGroup()
-        
-        var ocrResult: Result<OCRService.OCRResult, OCRService.OCRError>?
-        var llmResult: Result<LlmExtractionService.ExtractionResult, LlmExtractionService.LlmError>?
-        
-        // --- Task 1: Perform OCR (fast, runs immediately) ---
-        group.enter()
-        OCRService.performOCR(on: captureResult.imageData) { result in
-            ocrResult = result
-            group.leave()
-        }
-        
-        // --- Task 2: Perform LLM Context Extraction (slow, runs serially) ---
-        group.enter()
-        // Add to our serial queue to prevent overwhelming Ollama
-        llmQueue.async {
-            LlmExtractionService.extractContext(from: captureResult.imageData) { result in
-                llmResult = result
-                group.leave()
-            }
-        }
-        
-        // --- After both tasks complete, format and write the text file ---
-        group.notify(queue: .main) {
-            self.writeStructuredTextFile(
-                ocrResult: ocrResult,
-                llmResult: llmResult,
-                captureResult: captureResult
-            )
-        }
-    }
-    
-    /// Writes a structured .txt file for the capture using results from both services.
-    private func writeStructuredTextFile(
-        ocrResult: Result<OCRService.OCRResult, OCRService.OCRError>?,
-        llmResult: Result<LlmExtractionService.ExtractionResult, LlmExtractionService.LlmError>?,
-        captureResult: ScreenCaptureService.CaptureResult
-    ) {
-        guard let storage = self.storage else {
-            FileLogger.log("[TextFormatter] ⚠️ Storage not initialized - text file not written")
-            return
-        }
-        
-        // Handle LLM results
-        let llmContext: LlmExtractionService.ExtractionResult
-        switch llmResult {
-        case .success(let context):
-            llmContext = context
-            FileLogger.log("[LLM] ✓ Combined context for \(captureResult.filename)")
-        case .failure(let error):
-            FileLogger.log("[LLM] ✗ Using default context for \(captureResult.filename) due to error: \(error)")
-            // Create a default context on failure
-            llmContext = .init(applicationContext: "Unknown", windowTitle: nil, processingDuration: 0, modelName: "failed")
-        case .none:
-            FileLogger.log("[LLM] ✗ LLM result was nil, using default context.")
-            llmContext = .init(applicationContext: "Unknown", windowTitle: nil, processingDuration: 0, modelName: "failed")
-        }
-        
-        // Handle OCR results
-        let ocrText: String
-        switch ocrResult {
-        case .success(let result):
-            ocrText = result.fullText
-            FileLogger.log("[OCR] ✓ Combined text for \(captureResult.filename) (\(ocrText.count) chars)")
-        case .failure(let error):
-            FileLogger.log("[OCR] ✗ No text for \(captureResult.filename) due to error: \(error)")
-            ocrText = "" // Default to empty text on failure
-        case .none:
-            FileLogger.log("[OCR] ✗ OCR result was nil, using empty text.")
-            ocrText = ""
-        }
-        
-        let captureInterval = AppConfig.shared.current.captureIntervalSeconds
-        
-        let formattedText = TextFormatter.format(
-            llmContext: llmContext,
-            ocrText: ocrText,
-            captureTimestamp: captureResult.timestamp,
-            displayId: captureResult.displayInfo.id,
-            displayName: captureResult.displayInfo.name,
-            captureIntervalSeconds: captureInterval
-        )
+    /// Uploads image to Spaces and pushes to Valkey queue
+    private func uploadAndQueue(imageData: Data, spacesKey: String, timestamp: Date) async {
+        guard let uploadService = self.uploadService, let queue = self.uploadQueue else { return }
         
         do {
-            let textURL = try TextFormatter.write(formattedText, to: storage.directoryURL)
-            FileLogger.log("[TextFormatter] ✓ Wrote text file: \(formattedText.filename) → \(textURL.path)")
-            Log.storage.info("Wrote text file: \(formattedText.filename, privacy: .public)")
+            // Upload to Spaces
+            _ = try await uploadService.upload(imageData: imageData, key: spacesKey)
+            
+            // Mark as completed in queue
+            queue.markCompleted(spacesKey: spacesKey)
+            
+            // Push to Valkey if configured
+            if let valkeyService = self.valkeyService {
+                do {
+                    try await valkeyService.pushToQueue(imageKey: spacesKey, timestamp: timestamp)
+                } catch {
+                    // Log but don't fail - the image is uploaded, just not queued
+                    FileLogger.log("[Valkey] ✗ Failed to push to queue (image is uploaded): \(error.localizedDescription)")
+                }
+            }
+            
         } catch {
-            FileLogger.log("[TextFormatter] ✗ Failed to write text file \(formattedText.filename): \(error.localizedDescription)")
-            Log.storage.error("Failed to write text file: \(error.localizedDescription, privacy: .public)")
+            // Mark as failed in queue for retry
+            queue.markFailed(spacesKey: spacesKey, error: error.localizedDescription)
         }
     }
+    
+    /// Processes pending uploads from the queue
+    private func processPendingUploads() {
+        guard let queue = self.uploadQueue, self.uploadService != nil else { return }
+        
+        let pending = queue.getPendingUploads()
+        if pending.isEmpty { return }
+        
+        FileLogger.log("[Queue] Processing \(pending.count) pending upload(s)")
+        
+        for upload in pending {
+            // Read the local file
+            guard let imageData = try? Data(contentsOf: URL(fileURLWithPath: upload.localPath)) else {
+                FileLogger.log("[Queue] ✗ Cannot read local file: \(upload.localPath)")
+                queue.markFailed(spacesKey: upload.spacesKey, error: "Local file not found")
+                continue
+            }
+            
+            // Convert to JPEG if needed (local files are PNG)
+            let jpegData: Data
+            if upload.localPath.hasSuffix(".png") {
+                guard let converted = convertToJPEG(pngData: imageData, quality: 0.8) else {
+                    queue.markFailed(spacesKey: upload.spacesKey, error: "JPEG conversion failed")
+                    continue
+                }
+                jpegData = converted
+            } else {
+                jpegData = imageData
+            }
+            
+            // Capture values for async task
+            let spacesKey = upload.spacesKey
+            let capturedAt = upload.capturedAt
+            
+            Task {
+                await self.uploadAndQueue(
+                    imageData: jpegData,
+                    spacesKey: spacesKey,
+                    timestamp: capturedAt
+                )
+            }
+        }
+    }
+    
+    /// Converts PNG data to JPEG with specified quality
+    private func convertToJPEG(pngData: Data, quality: CGFloat) -> Data? {
+        guard let nsImage = NSImage(data: pngData),
+              let tiffData = nsImage.tiffRepresentation,
+              let bitmap = NSBitmapImageRep(data: tiffData),
+              let jpegData = bitmap.representation(using: .jpeg, properties: [.compressionFactor: quality]) else {
+            return nil
+        }
+        return jpegData
+    }
 }
-
-
-
-

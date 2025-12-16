@@ -8,23 +8,58 @@ struct SpacesConfig: Codable {
     let secretAccessKey: String?
 }
 
+struct ValkeyConfig: Codable {
+    let host: String?
+    let port: Int?
+    let password: String?
+    let tls: Bool?
+    let listName: String?
+}
+
+struct UploadConfig: Codable {
+    let enabled: Bool?
+    let retryInitialDelaySeconds: Int?
+    let retryMaxDelaySeconds: Int?
+    let retryMaxAttempts: Int?
+}
+
 struct Config: Codable {
     let captureIntervalSeconds: Int
     let dataDirectory: String
     let spaces: SpacesConfig
-    let ollama: OllamaConfig
+    let valkey: ValkeyConfig?
+    let upload: UploadConfig?
 
-        static let `default` = Config(
-            captureIntervalSeconds: 10,
-            dataDirectory: ("~/RememberEverything/data" as NSString).expandingTildeInPath,
-            spaces: SpacesConfig(endpoint: nil, region: nil, bucket: nil, accessKeyId: nil, secretAccessKey: nil),
-            ollama: OllamaConfig(baseURL: "http://localhost:11434", model: "gemma3:4b")
-        )
-}
-
-struct OllamaConfig: Codable {
-    let baseURL: String
-    let model: String
+    static let `default` = Config(
+        captureIntervalSeconds: 10,
+        dataDirectory: ("~/RememberEverything/data" as NSString).expandingTildeInPath,
+        spaces: SpacesConfig(endpoint: nil, region: nil, bucket: nil, accessKeyId: nil, secretAccessKey: nil),
+        valkey: nil,
+        upload: UploadConfig(enabled: true, retryInitialDelaySeconds: 2, retryMaxDelaySeconds: 60, retryMaxAttempts: 5)
+    )
+    
+    /// Whether uploads are enabled (requires both spaces and enabled flag)
+    var isUploadEnabled: Bool {
+        guard let uploadConfig = upload, uploadConfig.enabled == true else { return false }
+        guard let endpoint = spaces.endpoint, !endpoint.isEmpty,
+              let bucket = spaces.bucket, !bucket.isEmpty,
+              let accessKeyId = spaces.accessKeyId, !accessKeyId.isEmpty,
+              let secretAccessKey = spaces.secretAccessKey, !secretAccessKey.isEmpty else {
+            return false
+        }
+        return true
+    }
+    
+    /// Whether Valkey queue is configured
+    var isValkeyConfigured: Bool {
+        guard let valkeyConfig = valkey,
+              let host = valkeyConfig.host, !host.isEmpty,
+              let port = valkeyConfig.port, port > 0,
+              let password = valkeyConfig.password, !password.isEmpty else {
+            return false
+        }
+        return true
+    }
 }
 
 enum ConfigLoader {

@@ -1,185 +1,191 @@
-## Remember Everything (macOS MVP)
+# Remember Everything
 
-### Prereqs
-- macOS 14+ (Sonoma or newer)
-- Xcode (full), select CLI tools:
+A macOS app that captures your screen, processes it with AI in the cloud, and makes your activity searchable through a knowledge base.
+
+## Architecture
+
+```
+macOS App → DO Spaces (raw) → Valkey Queue → DO Function → DO Spaces (processed) → Knowledge Base
+```
+
+The macOS app captures screenshots and uploads them to DigitalOcean. A serverless function processes each image using a vision AI model, extracting text and context. The results are stored in a searchable knowledge base.
+
+See [docs/architecture.md](docs/architecture.md) for details.
+
+## Prerequisites
+
+- **macOS 14+** (Sonoma or newer)
+- **Xcode** with CLI tools:
   ```bash
   sudo xcode-select -s "/Applications/Xcode.app/Contents/Developer"
   sudo xcodebuild -license accept
-  sudo xcodebuild -runFirstLaunch
   ```
-- XcodeGen:
+- **XcodeGen**:
   ```bash
   brew install xcodegen
   ```
-- Ollama (for local multimodal LLM):
+- **doctl** (for serverless deployment):
   ```bash
-  # Install Ollama
-  brew install ollama
-  
-  # Start Ollama service (run in background or separate terminal)
-  ollama serve
-  
-      # In a new terminal, pull the multimodal vision model (minicpm-v4.5 is the default)
-      ollama pull openbmb/minicpm-v4.5
-      
-      # Verify the model is available
-      ollama list
-      ```
-      
-      **Note**: The app uses `openbmb/minicpm-v4.5` by default, which is an efficient multimodal vision-language model that can analyze screenshots to extract context (application name, activity, window titles, URLs, etc.). You can configure a different model in `config.json` if needed. Other compatible vision models include `gemma3:4b`, `gemma3:12b`, `llava:13b`, `llava:7b`, `bakllava`, etc. **Important:** Not all models support images - ensure any model you use supports multimodal/vision capabilities.
+  brew install doctl
+  doctl auth init
+  ```
 
-### Debug: quick build and run
-```bash
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/build_macos.sh
-```
-- App launches headlessly. Debug app path:
-  `/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Products/Debug/RememberEverything.app`
+## DigitalOcean Setup
 
-### Release: build, install to /Applications, launch
-```bash
-cd /Users/wadewegner/Projects/Github/me/remember-everything-ai/macos
-xcodegen generate
-xcodebuild -project RememberEverything.xcodeproj -scheme RememberEverything -configuration Release -derivedDataPath ../.derived/macos-release
-cp -R ../.derived/macos-release/Build/Products/Release/RememberEverything.app /Applications/RememberEverything.app
-```
-Verify bundle id:
-```bash
-defaults read /Applications/RememberEverything.app/Contents/Info CFBundleIdentifier
-# expect: com.wadewegner.remembereverything
-```
-Launch:
-```bash
-open -a /Applications/RememberEverything.app
-```
+Create these resources in the **nyc3** region:
 
-### Screen Recording Permission
+1. **Spaces Buckets** (2):
+   - `remember-everything-raw` - stores uploaded screenshots
+   - `remember-everything-processed` - stores processed text output
 
-**On First Launch:**
-The app will automatically:
-1. Attempt to trigger the macOS Screen Recording permission prompt
-2. If the prompt appears, click **"Open System Settings"** (or "Allow")
-3. System Settings will open automatically to the Screen Recording page
-4. Toggle **ON** the switch next to `RememberEverything`
-5. Relaunch the app
+2. **Managed Valkey** (Basic 1GB tier):
+   - Name: `remember-everything-queue`
+   - Acts as the message queue between upload and processing
 
-**Manual Permission Setup:**
-If the app doesn't appear in the list, you can add it manually:
-```bash
-# Open System Settings to Screen Recording page
-open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
-```
-- Click the **`+`** button
-- Navigate to and select:
-  - `/Applications/RememberEverything.app` (Release build - recommended)
-  - OR Debug build: `[project-root]/.derived/macos/Build/Products/Debug/RememberEverything.app`
-- Toggle the switch **ON**
-- Quit and relaunch the app
+3. **Functions Namespace**:
+   ```bash
+   doctl serverless namespaces create --label remember-everything --region nyc3
+   doctl serverless connect remember-everything
+   ```
 
-**Troubleshooting:**
-If permission is denied or not working:
-```bash
-# Reset the permission to trigger a fresh prompt
-tccutil reset ScreenCapture com.wadewegner.remembereverything
-# Then relaunch the app
-killall RememberEverything
-open -a /Applications/RememberEverything.app
-```
+4. **API Credentials**:
+   - Spaces access key and secret
+   - Valkey connection details (host, port, password)
+   - DO API token for Serverless Inferencing
 
-### Verify Logs and Status
+See [docs/secrets-reference.md](docs/secrets-reference.md) for details.
 
-**Check if the app is running:**
-```bash
-pgrep -lf RememberEverything
-```
+## Quick Start
 
-**View debug logs (most useful):**
-```bash
-# Watch logs in real-time
-tail -f /tmp/RememberEverything-debug.log
+### 1. Configure macOS App
 
-# Or view recent logs
-tail -50 /tmp/RememberEverything-debug.log
-```
-
-**System logs (OSLog):**
-```bash
-# Watch all app activity
-log stream --predicate 'process == "RememberEverything"' --info --style syslog
-
-# Filter for specific categories
-log stream --predicate 'process == "RememberEverything"' --info --style syslog | grep -E '\[Permissions\]|\[Scheduler\]|\[App\]'
-```
-
-**Expected log output when permission is granted:**
-```
-[Permissions] ✓ Screen Recording permission already granted
-[App] ✓ Screen Recording permission granted - app ready to capture
-[Scheduler] started @ 10s
-[Scheduler] tick
-```
-
-**Expected log output when permission is denied:**
-```
-[Permissions] ⚠️ Screen Recording permission not granted
-[Permissions] → Please enable Screen Recording in System Settings
-[App] ⚠️ Screen Recording permission not granted - app will not capture screenshots
-[App] → The scheduler will continue running, but captures will fail until permission is granted
-```
-
-### Configuration
-
-The app looks for a configuration file at:
-```
-~/Library/Application Support/RememberEverything/config.json
-```
-
-To customize settings, create this file based on the example:
 ```bash
 mkdir -p ~/Library/Application\ Support/RememberEverything
 cp macos/Config/config.example.json ~/Library/Application\ Support/RememberEverything/config.json
 ```
 
-Then edit `~/Library/Application Support/RememberEverything/config.json` to customize:
-
-**Key Settings:**
-- `captureIntervalSeconds`: How often to capture screenshots (default: 10 seconds)
-- `dataDirectory`: Where to store images and text files (default: `~/RememberEverything/data`)
-- `ollama.baseURL`: Ollama API endpoint (default: `http://localhost:11434`)
-- `ollama.model`: The multimodal model to use for context extraction (default: `openbmb/minicpm-v4.5:latest`)
-  - Other options: `gemma3:4b`, `gemma3:12b`, `llava:13b`, `llava:7b`, `bakllava`, or any Ollama vision model
-  - **Important:** Ensure the model supports multimodal/vision capabilities (not all models do)
-- `spaces.*`: DigitalOcean Spaces credentials (used in later tasks for upload)
-
-**Example config.json:**
+Edit `config.json` with your DO credentials:
 ```json
 {
   "captureIntervalSeconds": 10,
   "dataDirectory": "~/RememberEverything/data",
-  "ollama": {
-    "baseURL": "http://localhost:11434",
-    "model": "openbmb/minicpm-v4.5:latest"
-  },
   "spaces": {
     "endpoint": "https://nyc3.digitaloceanspaces.com",
     "region": "nyc3",
-    "bucket": "your-bucket-name",
-    "accessKeyId": "DO000000000000000000",
-    "secretAccessKey": "your-secret"
+    "bucket": "remember-everything-raw",
+    "accessKeyId": "YOUR_KEY",
+    "secretAccessKey": "YOUR_SECRET"
+  },
+  "valkey": {
+    "host": "your-cluster.valkey.db.ondigitalocean.com",
+    "port": 25061,
+    "password": "YOUR_PASSWORD",
+    "tls": true,
+    "listName": "images-to-process"
+  },
+  "upload": {
+    "enabled": true
   }
 }
 ```
 
-After changing the config, restart the app for changes to take effect.
+### 2. Build and Run macOS App
 
-### Run at login (LaunchAgent)
-Install (prefers Release in /Applications, else builds Debug):
+**Debug build:**
 ```bash
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/scripts/install_launch_agent.sh
-```
-Uninstall:
-```bash
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/scripts/uninstall_launch_agent.sh
+./build_macos.sh
 ```
 
+**Release build (install to /Applications):**
+```bash
+cd macos
+xcodegen generate
+xcodebuild -project RememberEverything.xcodeproj -scheme RememberEverything -configuration Release -derivedDataPath ../.derived/macos-release
+cp -R ../.derived/macos-release/Build/Products/Release/RememberEverything.app /Applications/
+open -a /Applications/RememberEverything.app
+```
 
+### 3. Grant Screen Recording Permission
+
+1. When prompted, open System Settings → Privacy & Security → Screen Recording
+2. Enable RememberEverything
+3. Restart the app
+
+### 4. Deploy Serverless Function
+
+```bash
+cp serverless/.env.example serverless/.env
+# Edit .env with your credentials
+
+./scripts/deploy_function.sh
+```
+
+### 5. Set Up Knowledge Base
+
+1. Go to DO Console → GenAI Platform → Knowledge Bases
+2. Create a new KB connected to `remember-everything-processed` bucket
+3. Configure automatic sync
+4. Create an Agent using this KB
+
+## Monitoring
+
+**macOS app logs:**
+```bash
+tail -f /tmp/RememberEverything-debug.log
+```
+
+**Function logs:**
+```bash
+doctl serverless functions get process-images/process --logs
+```
+
+**Queue status:**
+```bash
+redis-cli -h $VALKEY_HOST -p 25061 --tls -a $VALKEY_PASSWORD LLEN images-to-process
+```
+
+## Run at Login
+
+```bash
+./scripts/install_launch_agent.sh
+```
+
+To uninstall:
+```bash
+./scripts/uninstall_launch_agent.sh
+```
+
+## Cost Estimate
+
+| Resource | Monthly Cost |
+|----------|-------------|
+| DO Spaces (250GB) | ~$5 |
+| DO Managed Valkey (Basic) | ~$15 |
+| DO Functions | ~$20-25 |
+| DO Serverless Inferencing | ~$200-250* |
+
+*Cost varies significantly based on model choice and capture interval. Using Llama 3.2 Vision instead of GPT-5 can reduce inference costs by 75%.
+
+## Documentation
+
+- [Architecture Overview](docs/architecture.md)
+- [Secrets Reference](docs/secrets-reference.md)
+- [Troubleshooting Guide](docs/troubleshooting.md)
+
+## Project Structure
+
+```
+remember-everything-ai/
+├── macos/                  # macOS capture app (Swift)
+│   ├── Capture/           # Screen capture service
+│   ├── Config/            # Configuration management
+│   ├── Upload/            # Spaces upload + Valkey queue
+│   └── ...
+├── serverless/            # DO Functions (Python)
+│   └── packages/
+│       └── process-images/
+│           └── process/   # Image processing function
+├── scripts/               # Utility scripts
+├── docs/                  # Documentation
+└── prds/                  # Product requirements
+```

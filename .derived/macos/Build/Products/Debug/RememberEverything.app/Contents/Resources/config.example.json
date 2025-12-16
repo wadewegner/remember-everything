@@ -1,17 +1,24 @@
 {
   "captureIntervalSeconds": 10,
   "dataDirectory": "~/RememberEverything/data",
-  "ollama": {
-    "baseURL": "http://localhost:11434",
-    "model": "gemma3:4b"
-  },
   "spaces": {
     "endpoint": "https://nyc3.digitaloceanspaces.com",
     "region": "nyc3",
-    "bucket": "your-bucket-name",
-    "accessKeyId": "DO000000000000000000",
-    "secretAccessKey": "your-secret"
+    "bucket": "remember-everything-raw",
+    "accessKeyId": "YOUR_SPACES_ACCESS_KEY",
+    "secretAccessKey": "YOUR_SPACES_SECRET_KEY"
+  },
+  "valkey": {
+    "host": "your-cluster.valkey.db.ondigitalocean.com",
+    "port": 25061,
+    "password": "YOUR_VALKEY_PASSWORD",
+    "tls": true,
+    "listName": "images-to-process"
+  },
+  "upload": {
+    "enabled": true,
+    "retryInitialDelaySeconds": 2,
+    "retryMaxDelaySeconds": 60,
+    "retryMaxAttempts": 5
   }
 }
-
-

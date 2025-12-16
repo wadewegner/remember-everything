@@ -1,0 +1,56 @@
+packages:
+  - name: process-images
+    functions:
+      - name: process
+        runtime: python:3.11
+        limits:
+          timeout: 120000
+          memory: 512
+        triggers:
+          - name: scheduler-1
+            sourceType: scheduler
+            sourceDetails:
+              cron: "* * * * *"
+          - name: scheduler-2
+            sourceType: scheduler
+            sourceDetails:
+              cron: "* * * * *"
+          - name: scheduler-3
+            sourceType: scheduler
+            sourceDetails:
+              cron: "* * * * *"
+        environment:
+          SPACES_ENDPOINT: "${SPACES_ENDPOINT}"
+          SPACES_REGION: "${SPACES_REGION}"
+          SPACES_RAW_BUCKET: "${SPACES_RAW_BUCKET}"
+          SPACES_PROCESSED_BUCKET: "${SPACES_PROCESSED_BUCKET}"
+          SPACES_ACCESS_KEY: "${SPACES_ACCESS_KEY}"
+          SPACES_SECRET_KEY: "${SPACES_SECRET_KEY}"
+          VALKEY_HOST: "${VALKEY_HOST}"
+          VALKEY_PORT: "${VALKEY_PORT}"
+          VALKEY_PASSWORD: "${VALKEY_PASSWORD}"
+          VALKEY_TLS: "${VALKEY_TLS}"
+          VALKEY_QUEUE_LIST: "${VALKEY_QUEUE_LIST}"
+          VALKEY_FAILED_LIST: "${VALKEY_FAILED_LIST}"
+          OPENAI_API_KEY: "${OPENAI_API_KEY}"
+          OPENAI_MODEL: "${OPENAI_MODEL}"
+          OPENAI_TIMEOUT_SECONDS: "${OPENAI_TIMEOUT_SECONDS}"
+          MAX_RETRIES: "${MAX_RETRIES}"
+          BATCH_SIZE: "${BATCH_SIZE}"
+          LOG_LEVEL: "${LOG_LEVEL}"
+
+  - name: reindex-kb
+    functions:
+      - name: reindex
+        runtime: python:3.11
+        limits:
+          timeout: 30000
+          memory: 256
+        triggers:
+          - name: hourly-reindex
+            sourceType: scheduler
+            sourceDetails:
+              cron: "0 * * * *"
+        environment:
+          DO_API_TOKEN: "${DO_API_TOKEN}"
+          DO_KB_ID: "${DO_KB_ID}"

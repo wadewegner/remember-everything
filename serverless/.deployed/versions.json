@@ -1,0 +1,26 @@
+[
+  {
+    "apihost": "https://faas-sfo3-7872a1dd.doserverless.co",
+    "namespace": "fn-67bb9df7-f27d-4217-a9df-cb537995e7cf",
+    "packageVersions": {
+      "process-images": {
+        "version": "0.0.16",
+        "digest": "2830a4580edbb84e4ee6de564d6cbab4d79552c8358a0fe57636a302d6ec690a"
+      },
+      "reindex-kb": {
+        "version": "0.0.4",
+        "digest": "934b48da63528a1256d347d2607d003102155750eb400bfeccb1c55dec9a918c"
+      }
+    },
+    "actionVersions": {
+      "process-images/process": {
+        "version": "0.0.16",
+        "digest": "98b80ff4fa50a64de99a86d828fa8ab971e6916eb2306fc894156ac3685d45ae"
+      },
+      "reindex-kb/reindex": {
+        "version": "0.0.4",
+        "digest": "235565d2ea35b01361c501b2aaa0c1cf5236ae37f243c73b632f6f548aee109e"
+      }
+    }
+  }
+]

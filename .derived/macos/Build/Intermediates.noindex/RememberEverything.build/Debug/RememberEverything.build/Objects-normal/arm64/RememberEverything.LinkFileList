@@ -3,10 +3,11 @@
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/Config.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FileLogger.o
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/LlmExtractionService.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/LocalStorage.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/Logger.o
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/OCRService.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.o
-/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/TextFormatter.o
+/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesSigner.o
+/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesUploadService.o
+/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/UploadQueue.o
+/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ValkeyService.o
 /Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/main.o

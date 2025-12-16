@@ -1,0 +1,40 @@
+# User configuration with secrets
+config.json
+.env
+
+# Local pending uploads (contains file paths)
+.pending-uploads.json
+
+# macOS app data
+~/RememberEverything/
+
+# Build artifacts
+.derived/
+build/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+
+# IDE and system files
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.venv/
+venv/
+ENV/
+
+# Node (if any tooling uses it)
+node_modules/
+
+# Logs
+*.log
+logs/
+

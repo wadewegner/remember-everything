@@ -21,14 +21,20 @@ targets:
           - .derived/**
           - RememberEverything.xcodeproj
           - RememberEverything.xcodeproj/**
+          - Capture
+          - Config
+          - Observability
+          - Permissions
+          - Scheduling
+          - Storage
+          - Upload
       - path: Capture
       - path: Config
-      - path: Extraction
       - path: Observability
-      - path: Output
       - path: Permissions
       - path: Scheduling
       - path: Storage
+      - path: Upload
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wadewegner.remembereverything

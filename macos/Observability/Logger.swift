@@ -6,10 +6,10 @@ enum Log {
     static let permissions = Logger(subsystem: "com.wadewegner.remembereverything", category: "permissions")
     static let config = Logger(subsystem: "com.wadewegner.remembereverything", category: "config")
     static let capture = Logger(subsystem: "com.wadewegner.remembereverything", category: "capture")
-    static let ocr = Logger(subsystem: "com.wadewegner.remembereverything", category: "ocr")
-    static let llm = Logger(subsystem: "com.wadewegner.remembereverything", category: "llm")
     static let storage = Logger(subsystem: "com.wadewegner.remembereverything", category: "storage")
     static let upload = Logger(subsystem: "com.wadewegner.remembereverything", category: "upload")
+    static let valkey = Logger(subsystem: "com.wadewegner.remembereverything", category: "valkey")
+    static let queue = Logger(subsystem: "com.wadewegner.remembereverything", category: "queue")
 }
 
 
