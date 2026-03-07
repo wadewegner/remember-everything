@@ -1,5 +1,6 @@
 """
 OpenAI GPT-5.2 Vision client for image analysis.
+Uses GPT-5.2 for processing screenshots.
 """
 
 import os
@@ -30,7 +31,7 @@ class InferenceClient:
     # OpenAI API endpoint
     OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
     
-    def __init__(self, api_key: str, model: str = "gpt-5.2", timeout_seconds: int = 60):
+    def __init__(self, api_key: str, model: str = "gpt-5.2-chat-latest", timeout_seconds: int = 60):
         """
         Initialize OpenAI client.
         
@@ -49,7 +50,7 @@ class InferenceClient:
     def from_env(cls) -> "InferenceClient":
         """Create client from environment variables."""
         api_key = os.environ.get('OPENAI_API_KEY', '')
-        model = os.environ.get('OPENAI_MODEL', 'gpt-5.2')
+        model = os.environ.get('OPENAI_MODEL', 'gpt-5.2-chat-latest')
         timeout = int(os.environ.get('OPENAI_TIMEOUT_SECONDS', '60'))
         
         if not api_key:

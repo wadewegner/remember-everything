@@ -5,9 +5,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$SCRIPT_DIR"
 MACOS_DIR="$ROOT_DIR/macos"
 
-# --- Automatic Permission Reset ---
+# --- Stop running instances ---
 echo "[build_macos] Stopping any running instances of the app..."
 killall RememberEverything 2>/dev/null || true
+
+# --- Clean up old /Applications copy if it exists ---
+if [ -d "/Applications/RememberEverything.app" ]; then
+    echo "[build_macos] Removing old /Applications/RememberEverything.app..."
+    sudo rm -rf "/Applications/RememberEverything.app"
+fi
+
+# --- Automatic Permission Reset ---
 
 # Extract Bundle ID from project.yml
 BUNDLE_ID=$(grep "PRODUCT_BUNDLE_IDENTIFIER:" "$MACOS_DIR/project.yml" | sed 's/.*: //')

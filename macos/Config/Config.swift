@@ -29,14 +29,33 @@ struct Config: Codable {
     let spaces: SpacesConfig
     let valkey: ValkeyConfig?
     let upload: UploadConfig?
+    
+    /// Percentage threshold for image change detection (0.0-100.0)
+    /// Default is 5.0% - images with less than 5% pixel difference are considered duplicates
+    private let changeThreshold: Double?
+    
+    enum CodingKeys: String, CodingKey {
+        case captureIntervalSeconds
+        case dataDirectory
+        case spaces
+        case valkey
+        case upload
+        case changeThreshold = "changeThresholdPercent"
+    }
 
     static let `default` = Config(
         captureIntervalSeconds: 10,
         dataDirectory: ("~/RememberEverything/data" as NSString).expandingTildeInPath,
         spaces: SpacesConfig(endpoint: nil, region: nil, bucket: nil, accessKeyId: nil, secretAccessKey: nil),
         valkey: nil,
-        upload: UploadConfig(enabled: true, retryInitialDelaySeconds: 2, retryMaxDelaySeconds: 60, retryMaxAttempts: 5)
+        upload: UploadConfig(enabled: true, retryInitialDelaySeconds: 2, retryMaxDelaySeconds: 60, retryMaxAttempts: 5),
+        changeThreshold: 5.0
     )
+    
+    /// Returns the change threshold percent, defaulting to 5.0 if not specified
+    var changeThresholdPercent: Double {
+        changeThreshold ?? 5.0
+    }
     
     /// Whether uploads are enabled (requires both spaces and enabled flag)
     var isUploadEnabled: Bool {
@@ -111,5 +130,3 @@ final class AppConfig {
         }
     }
 }
-
-

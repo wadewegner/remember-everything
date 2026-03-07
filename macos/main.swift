@@ -1,8 +1,14 @@
-import Cocoa
+import SwiftUI
 
-// Entry point for the macOS application
-let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
-app.run()
-
+@main
+struct RememberEverythingApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 900, height: 650)
+    }
+}

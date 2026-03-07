@@ -50,8 +50,8 @@ final class SpacesSigner {
         
         // Create canonical request
         let httpMethod = request.httpMethod ?? "GET"
-        let canonicalUri = request.url?.path ?? "/"
-        let canonicalQueryString = request.url?.query ?? ""
+        let canonicalUri = request.url?.path.isEmpty == true ? "/" : (request.url?.path ?? "/")
+        let canonicalQueryString = buildCanonicalQueryString(from: request.url)
         
         // Build signed headers (sorted, lowercase)
         let signedHeadersList = request.allHTTPHeaderFields?
@@ -93,6 +93,42 @@ final class SpacesSigner {
         // Build Authorization header
         let authorizationHeader = "\(algorithm) Credential=\(accessKeyId)/\(credentialScope), SignedHeaders=\(signedHeaders), Signature=\(signature)"
         request.setValue(authorizationHeader, forHTTPHeaderField: "Authorization")
+    }
+    
+    // MARK: - Query String Helpers
+    
+    /// Build canonical query string with sorted, URL-encoded parameters
+    private func buildCanonicalQueryString(from url: URL?) -> String {
+        guard let url = url,
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let queryItems = components.queryItems, !queryItems.isEmpty else {
+            return ""
+        }
+        
+        // Sort query items by name, then by value
+        let sortedItems = queryItems.sorted { 
+            if $0.name == $1.name {
+                return ($0.value ?? "") < ($1.value ?? "")
+            }
+            return $0.name < $1.name
+        }
+        
+        // URL encode each parameter (AWS requires specific encoding)
+        let encodedPairs = sortedItems.map { item -> String in
+            let encodedName = awsURLEncode(item.name)
+            let encodedValue = awsURLEncode(item.value ?? "")
+            return "\(encodedName)=\(encodedValue)"
+        }
+        
+        return encodedPairs.joined(separator: "&")
+    }
+    
+    /// AWS-compatible URL encoding (encodes more characters than standard)
+    private func awsURLEncode(_ string: String) -> String {
+        // AWS requires encoding all characters except: A-Z, a-z, 0-9, '-', '.', '_', '~'
+        var allowedCharacters = CharacterSet.alphanumerics
+        allowedCharacters.insert(charactersIn: "-._~")
+        return string.addingPercentEncoding(withAllowedCharacters: allowedCharacters) ?? string
     }
     
     // MARK: - Crypto Helpers

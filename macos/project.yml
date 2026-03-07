@@ -9,7 +9,6 @@ targets:
     info:
       path: Info.plist
       properties:
-        LSUIElement: true
         NSPrincipalClass: NSApplication
     sources:
       - path: .
@@ -28,6 +27,7 @@ targets:
           - Scheduling
           - Storage
           - Upload
+          - UI
       - path: Capture
       - path: Config
       - path: Observability
@@ -35,12 +35,10 @@ targets:
       - path: Scheduling
       - path: Storage
       - path: Upload
+      - path: UI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wadewegner.remembereverything
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: 5.9
-
-
-
-
+        OTHER_SWIFT_FLAGS: "-parse-as-library"

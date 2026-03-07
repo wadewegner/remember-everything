@@ -26,6 +26,16 @@
     "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator.swiftdeps",
     "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DisplayEnumerator~partial.swiftmodule"
   },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Capture/ImageComparator.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ImageComparator~partial.swiftmodule"
+  },
   "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Capture/ScreenCaptureService.swift" : {
     "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.swiftconstvalues",
     "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ScreenCaptureService.d",
@@ -85,6 +95,86 @@
     "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/LocalStorage.o",
     "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/LocalStorage.swiftdeps",
     "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/LocalStorage~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/CaptureState.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/CaptureState~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/ConfigurationView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ConfigurationView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/ContentView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/ContentView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/DashboardView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/DashboardView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/FilesView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/FilesView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/QueueView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/QueueView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/UI/SpacesBrowserView.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesBrowserView~partial.swiftmodule"
+  },
+  "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Upload/SpacesClient.swift" : {
+    "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.swiftconstvalues",
+    "dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.d",
+    "diagnostics" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.dia",
+    "index-unit-output-path" : "/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.o",
+    "llvm-bc" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.bc",
+    "object" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.o",
+    "swift-dependencies" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient.swiftdeps",
+    "swiftmodule" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesClient~partial.swiftmodule"
   },
   "/Users/wadewegner/Projects/Github/me/remember-everything-ai/macos/Upload/SpacesSigner.swift" : {
     "const-values" : "/Users/wadewegner/Projects/Github/me/remember-everything-ai/.derived/macos/Build/Intermediates.noindex/RememberEverything.build/Debug/RememberEverything.build/Objects-normal/arm64/SpacesSigner.swiftconstvalues",

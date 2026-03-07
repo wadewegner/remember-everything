@@ -9,6 +9,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
     private var uploadService: SpacesUploadService?
     private var valkeyService: ValkeyService?
     private var uploadQueue: UploadQueue?
+    private var imageComparator: ImageComparator?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Write startup probe FIRST to confirm we're called
@@ -27,11 +28,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         do {
             self.storage = try LocalStorage()
             FileLogger.log("[App] ✓ Initialized storage at: \(self.storage!.path)")
+            Task { @MainActor in
+                CaptureState.shared.log("✓ Initialized storage at: \(self.storage!.path)", type: .success)
+            }
         } catch {
             Log.app.error("Failed to initialize storage: \(error.localizedDescription, privacy: .public)")
             NSLog("[App] ✗ Failed to initialize storage: %@", error.localizedDescription)
             FileLogger.log("[App] ✗ Failed to initialize storage: \(error.localizedDescription)")
             FileLogger.log("[App] → Captures will continue but images will not be saved")
+            Task { @MainActor in
+                CaptureState.shared.log("✗ Failed to initialize storage: \(error.localizedDescription)", type: .error)
+            }
+        }
+        
+        // Initialize image comparator for deduplication
+        imageComparator = ImageComparator(
+            thresholdPercent: config.changeThresholdPercent
+        )
+        FileLogger.log("[App] ✓ Initialized image comparator with threshold: \(config.changeThresholdPercent)%")
+        Task { @MainActor in
+            CaptureState.shared.log("✓ Image comparison enabled (threshold: \(String(format: "%.1f", config.changeThresholdPercent))%)", type: .success)
         }
         
         // Initialize upload services if configured
@@ -39,18 +55,30 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
             uploadService = SpacesUploadService.fromConfig()
             uploadQueue = UploadQueue()
             FileLogger.log("[App] ✓ Upload to Spaces enabled")
+            Task { @MainActor in
+                CaptureState.shared.log("✓ Upload to Spaces enabled", type: .success)
+            }
             
             if config.isValkeyConfigured {
                 valkeyService = ValkeyService.fromConfig()
                 FileLogger.log("[App] ✓ Valkey queue enabled")
+                Task { @MainActor in
+                    CaptureState.shared.log("✓ Valkey queue enabled", type: .success)
+                }
             } else {
                 FileLogger.log("[App] ⚠️ Valkey not configured - uploads won't be queued for processing")
+                Task { @MainActor in
+                    CaptureState.shared.log("⚠️ Valkey not configured - uploads won't be queued for processing", type: .warning)
+                }
             }
             
             // Process any pending uploads from previous session
             processPendingUploads()
         } else {
             FileLogger.log("[App] ℹ️ Upload disabled - local storage only")
+            Task { @MainActor in
+                CaptureState.shared.log("ℹ️ Upload disabled - local storage only", type: .info)
+            }
         }
         
         // Trigger a permission prompt if the app doesn't have access yet.
@@ -61,7 +89,37 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         FileLogger.log("[App] NOTE: For full window capture, ensure Screen Recording permission is granted")
         FileLogger.log("[App] → If prompted for permission, grant it in System Settings and then restart the app")
 
-        // Start scheduler
+        // Subscribe to start/stop notifications from the UI
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleStartCapture),
+            name: .startCapture,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleStopCapture),
+            name: .stopCapture,
+            object: nil
+        )
+        
+        Task { @MainActor in
+            CaptureState.shared.log("Ready to capture - press Start to begin", type: .info)
+        }
+    }
+    
+    @objc private func handleStartCapture() {
+        startScheduler()
+    }
+    
+    @objc private func handleStopCapture() {
+        stopScheduler()
+    }
+    
+    private func startScheduler() {
+        guard scheduler == nil else { return }
+        
+        let config = AppConfig.shared.current
         let interval = config.captureIntervalSeconds
         let scheduler = CaptureScheduler(intervalSeconds: interval)
         scheduler.delegate = self
@@ -69,10 +127,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         self.scheduler = scheduler
         NSLog("[Scheduler] started @ %ds", interval)
         FileLogger.log("[Scheduler] started @ \(interval)s")
+        
+        Task { @MainActor in
+            CaptureState.shared.startSession()
+        }
+    }
+    
+    private func stopScheduler() {
+        scheduler?.stop()
+        scheduler = nil
+        NSLog("[Scheduler] stopped")
+        FileLogger.log("[Scheduler] stopped")
+        
+        Task { @MainActor in
+            CaptureState.shared.stopSession()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return false
+        return true
+    }
+    
+    func applicationWillTerminate(_ notification: Notification) {
+        stopScheduler()
     }
 
     // MARK: - CaptureSchedulerDelegate
@@ -81,10 +158,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         NSLog("[Scheduler] tick")
         FileLogger.log("[Scheduler] tick")
         
+        Task { @MainActor in
+            CaptureState.shared.log("⏱️ Capture tick", type: .info)
+        }
+        
         // Enumerate displays for capture
         let displays = DisplayEnumerator.enumerateActiveDisplays()
         if displays.isEmpty {
             FileLogger.log("[Scheduler] No displays to capture")
+            Task { @MainActor in
+                CaptureState.shared.log("⚠️ No displays to capture", type: .warning)
+            }
             return
         }
         
@@ -95,6 +179,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         
         if results.isEmpty {
             FileLogger.log("[Scheduler] ⚠️ No captures succeeded")
+            Task { @MainActor in
+                CaptureState.shared.log("⚠️ No captures succeeded", type: .warning)
+            }
             return
         }
         
@@ -112,16 +199,47 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
     // MARK: - Capture Processing
     
     private func processCapture(_ result: ScreenCaptureService.CaptureResult) {
+        // Check if image has changed significantly
+        if let comparator = imageComparator {
+            let changeResult = comparator.hasSignificantChange(
+                displayId: result.displayInfo.id,
+                newImageData: result.imageData
+            )
+            
+            if !changeResult.hasChanged {
+                FileLogger.log("[Scheduler] ⏭️ Skipping display \(result.displayInfo.id) - change (\(String(format: "%.2f", changeResult.changePercent))%) below threshold")
+                Task { @MainActor in
+                    CaptureState.shared.log("⏭️ Skipping \(result.displayInfo.name) - only \(String(format: "%.1f", changeResult.changePercent))% changed", type: .info)
+                    CaptureState.shared.recordSkipped()
+                }
+                return
+            }
+            
+            FileLogger.log("[Scheduler] ✓ Display \(result.displayInfo.id) changed by \(String(format: "%.2f", changeResult.changePercent))%")
+            Task { @MainActor in
+                CaptureState.shared.log("📸 \(result.displayInfo.name) changed by \(String(format: "%.1f", changeResult.changePercent))%", type: .success)
+            }
+        }
+        
         // 1. Save locally (PNG format from capture)
         guard let storage = self.storage else {
             FileLogger.log("[Scheduler] ⚠️ Storage not initialized - image not saved")
+            Task { @MainActor in
+                CaptureState.shared.log("⚠️ Storage not initialized", type: .warning)
+            }
             return
         }
         
-            do {
-                let writeResult = try storage.writeImage(result.imageData, filename: result.filename)
-                FileLogger.log("[Scheduler]   → Saved: \(writeResult.filename) (\(result.formattedSize))")
-                
+        do {
+            let writeResult = try storage.writeImage(result.imageData, filename: result.filename)
+            FileLogger.log("[Scheduler]   → Saved: \(writeResult.filename) (\(result.formattedSize))")
+            
+            Task { @MainActor in
+                CaptureState.shared.log("💾 Saved: \(writeResult.filename) (\(result.formattedSize))", type: .success)
+                CaptureState.shared.recordCapture()
+                CaptureState.shared.refreshLocalFiles()
+            }
+            
             // 2. If upload enabled, convert to JPEG and upload
             if self.uploadService != nil, let queue = self.uploadQueue {
                 // Convert PNG to JPEG for upload (80% quality per PRD)
@@ -143,6 +261,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
                     displayId: result.displayInfo.id
                 )
                 
+                Task { @MainActor in
+                    CaptureState.shared.log("📤 Uploading: \(spacesKey)", type: .info)
+                }
+                
                 // Upload asynchronously
                 Task {
                     await uploadAndQueue(
@@ -153,9 +275,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
                 }
             }
                 
-            } catch {
-                Log.scheduler.error("Failed to save \(result.filename, privacy: .public): \(error.localizedDescription, privacy: .public)")
-                FileLogger.log("[Scheduler]   ✗ Failed to save \(result.filename): \(error.localizedDescription)")
+        } catch {
+            Log.scheduler.error("Failed to save \(result.filename, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            FileLogger.log("[Scheduler]   ✗ Failed to save \(result.filename): \(error.localizedDescription)")
+            Task { @MainActor in
+                CaptureState.shared.log("✗ Failed to save \(result.filename): \(error.localizedDescription)", type: .error)
+            }
         }
     }
     
@@ -170,19 +295,36 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
             // Mark as completed in queue
             queue.markCompleted(spacesKey: spacesKey)
             
+            Task { @MainActor in
+                CaptureState.shared.log("✓ Uploaded: \(spacesKey)", type: .success)
+                CaptureState.shared.recordUploadSuccess()
+                CaptureState.shared.refreshPendingUploads()
+            }
+            
             // Push to Valkey if configured
             if let valkeyService = self.valkeyService {
                 do {
                     try await valkeyService.pushToQueue(imageKey: spacesKey, timestamp: timestamp)
+                    Task { @MainActor in
+                        CaptureState.shared.log("✓ Queued for processing: \(spacesKey)", type: .success)
+                    }
                 } catch {
                     // Log but don't fail - the image is uploaded, just not queued
                     FileLogger.log("[Valkey] ✗ Failed to push to queue (image is uploaded): \(error.localizedDescription)")
+                    Task { @MainActor in
+                        CaptureState.shared.log("⚠️ Failed to queue (image is uploaded): \(error.localizedDescription)", type: .warning)
+                    }
                 }
             }
             
         } catch {
             // Mark as failed in queue for retry
             queue.markFailed(spacesKey: spacesKey, error: error.localizedDescription)
+            Task { @MainActor in
+                CaptureState.shared.log("✗ Upload failed: \(error.localizedDescription)", type: .error)
+                CaptureState.shared.recordUploadFailure()
+                CaptureState.shared.refreshPendingUploads()
+            }
         }
     }
     
@@ -194,6 +336,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, CaptureSchedulerDelegate {
         if pending.isEmpty { return }
         
         FileLogger.log("[Queue] Processing \(pending.count) pending upload(s)")
+        Task { @MainActor in
+            CaptureState.shared.log("🔄 Retrying \(pending.count) pending upload(s)", type: .info)
+        }
         
         for upload in pending {
             // Read the local file

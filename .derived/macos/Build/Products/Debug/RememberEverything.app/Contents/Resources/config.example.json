@@ -1,6 +1,7 @@
 {
   "captureIntervalSeconds": 10,
   "dataDirectory": "~/RememberEverything/data",
+  "changeThresholdPercent": 5.0,
   "spaces": {
     "endpoint": "https://nyc3.digitaloceanspaces.com",
     "region": "nyc3",
